@@ -21,6 +21,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     runs-on: ubuntu-latest
 
     steps:
@@ -30,10 +31,23 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare website files
+        run: |
+          mkdir -p site
+          cp config.json site/config.json
+
+          if [ -d assets ]; then
+            cp -R assets site/assets
+          fi
+
+          if [ -f index.html ]; then
+            cp index.html site/index.html
+          fi
+
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
 
       - name: Deploy to GitHub Pages
         id: deployment
