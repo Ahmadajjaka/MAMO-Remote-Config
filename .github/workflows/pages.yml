@@ -21,7 +21,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +32,9 @@ jobs:
 
       - name: Prepare website files
         run: |
+          set -euo pipefail
           mkdir -p site
+          test -f config.json
           cp config.json site/config.json
 
           if [ -d assets ]; then
@@ -44,11 +45,14 @@ jobs:
             cp index.html site/index.html
           fi
 
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
+          find site -maxdepth 3 -type f -print
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
+          name: github-pages
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
