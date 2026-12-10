@@ -20,8 +20,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -195,11 +197,16 @@ private fun MamoAuthenticatedShell(
     val isWideScreen = maxWidth >= 720.dp
 
     Scaffold(
+      containerColor = androidx.compose.material3.MaterialTheme.colorScheme.background,
       snackbarHost = { SnackbarHost(snackbarHostState) },
       contentWindowInsets = WindowInsets(0, 0, 0, 0),
       bottomBar = {
         if (!isWideScreen) {
-          NavigationBar {
+          NavigationBar(
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 3.dp,
+          ) {
             navItems.forEach { item ->
               val selected = currentDest?.hasRoute(item.route::class) == true
               NavigationBarItem(
@@ -207,6 +214,13 @@ private fun MamoAuthenticatedShell(
                 onClick = { navigateTop(item.route) },
                 icon = { Icon(item.icon, contentDescription = item.label) },
                 label = { Text(item.label) },
+                colors = NavigationBarItemDefaults.colors(
+                  selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                  selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                  indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+                  unselectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                  unselectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
               )
             }
           }
@@ -215,7 +229,10 @@ private fun MamoAuthenticatedShell(
     ) { innerPadding ->
       Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
         if (isWideScreen) {
-          NavigationRail {
+          NavigationRail(
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+          ) {
             navItems.forEach { item ->
               val selected = currentDest?.hasRoute(item.route::class) == true
               NavigationRailItem(
@@ -223,6 +240,13 @@ private fun MamoAuthenticatedShell(
                 onClick = { navigateTop(item.route) },
                 icon = { Icon(item.icon, contentDescription = item.label) },
                 label = { Text(item.label) },
+                colors = NavigationRailItemDefaults.colors(
+                  selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                  selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                  indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+                  unselectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                  unselectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
               )
             }
           }
