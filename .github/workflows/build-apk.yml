@@ -1,3 +1,4 @@
+
 name: Build MAMO Hardware Store APK
 
 on:
@@ -7,9 +8,13 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -20,8 +25,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Locate Android SDK
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" >> "$GITHUB_ENV"
+          echo "Android SDK: ${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          test -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" || {
+            echo "Android SDK not found"
+            exit 1
+          }
 
       - name: Cache Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -29,18 +41,18 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Run Unit & Robolectric Acceptance Tests
+      - name: Run Unit Tests
         run: ./gradlew :app:testDebugUnitTest
 
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug
 
-      - name: Package MAMO-Hardware-Store.apk
+      - name: Package APK
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/MAMO-Hardware-Store.apk
 
-      - name: Upload MAMO-Hardware-Store.apk Artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MAMO-Hardware-Store.apk
