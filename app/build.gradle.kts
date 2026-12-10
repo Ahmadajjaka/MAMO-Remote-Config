@@ -22,7 +22,7 @@ android {
     buildConfigField(
       "String",
       "REMOTE_CONFIG_URL",
-      "\"https://ahmadmamo.github.io/MAMO-Remote-Config/config.json\"",
+      "\"https://ahmadajjaka.github.io/MAMO-Remote-Config/config.json\"",
     )
     buildConfigField(
       "String",
