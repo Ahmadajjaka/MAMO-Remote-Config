@@ -1,34 +1,57 @@
+
 {
-  "config_version": 1,
-  "minimum_app_version": 1,
-  "enabled": true,
+  "config_version": 3,
+  "min_app_version_code": 1,
+  "updated_at": "2026-12-11T00:00:00Z",
+  "changelog": [
+    "تحديث إعدادات متجر خردوات المامو",
+    "تفعيل الهوية البصرية الجديدة",
+    "تحسين عرض لوحة التحكم"
+  ],
+  "theme": {
+    "mode": "default",
+    "primary_hex": "#0F294A",
+    "secondary_hex": "#335C81",
+    "accent_hex": "#C28B2A"
+  },
   "branding": {
-    "app_name": "متجر خردوات المامو",
-    "manager_name": "إدارة أحمد نوار المامو",
-    "logo_url": "",
-    "splash_url": ""
+    "store_title": "متجر خردوات المامو",
+    "manager_subtitle": "إدارة أحمد نوار المامو",
+    "logo_url": null,
+    "logo_sha256": null,
+    "splash_url": null,
+    "splash_sha256": null,
+    "background_url": null,
+    "background_sha256": null
   },
-  "appearance": {
-    "theme": "normal",
-    "primary_color": "#174A78",
-    "background_color": "#F5F7FA",
-    "enable_seasonal_effects": false
+  "occasion": {
+    "enabled": true,
+    "title": "أهلاً بكم في متجر المامو",
+    "message": "متجر خردوات المامو — خدمة موثوقة وأسعار منافسة يومياً.",
+    "badge_text": "متجر المامو",
+    "banner_url": null,
+    "banner_sha256": null
   },
-  "seasonal": {
-    "enabled": false,
-    "name": "",
-    "message": "",
-    "theme_file": ""
+  "announcements": [
+    {
+      "id": "mamo_welcome",
+      "title": "مرحباً بكم",
+      "body": "تم تحديث إعدادات متجر خردوات المامو بنجاح.",
+      "image_url": null,
+      "image_sha256": null,
+      "active": true
+    }
+  ],
+  "sections": {
+    "show_dashboard_chart": true,
+    "show_promo_banner": true,
+    "show_quick_actions": true,
+    "show_low_stock_strip": true,
+    "show_exchange_rate_widget": true,
+    "show_occasion_card": true
   },
-  "announcement": {
-    "enabled": false,
-    "title": "",
-    "message": "",
-    "image_url": ""
-  },
-  "features": {
-    "show_new_banner": false,
-    "show_seasonal_theme": true,
-    "enable_animations": true
+  "ui": {
+    "compact_cards": false,
+    "show_usd_equivalent": true
   }
 }
