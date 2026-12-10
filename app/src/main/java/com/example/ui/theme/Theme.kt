@@ -14,18 +14,18 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 data class RemoteThemeOverride(
-  val themeMode: String = "default", // default, ramadan, eid, custom
+  val themeMode: String = "default",
   val primaryHex: String? = null,
   val secondaryHex: String? = null,
   val accentHex: String? = null,
 )
 
 private val MamoShapes = Shapes(
-  extraSmall = RoundedCornerShape(6.dp),
-  small = RoundedCornerShape(10.dp),
-  medium = RoundedCornerShape(14.dp),
-  large = RoundedCornerShape(18.dp),
-  extraLarge = RoundedCornerShape(24.dp),
+  extraSmall = RoundedCornerShape(10.dp),
+  small = RoundedCornerShape(14.dp),
+  medium = RoundedCornerShape(18.dp),
+  large = RoundedCornerShape(24.dp),
+  extraLarge = RoundedCornerShape(30.dp),
 )
 
 @Composable
@@ -37,38 +37,35 @@ fun MamoStoreTheme(
   val customPrimary = parseHexColorOrNull(remoteTheme.primaryHex)
   val customSecondary = parseHexColorOrNull(remoteTheme.secondaryHex)
   val customAccent = parseHexColorOrNull(remoteTheme.accentHex)
+  val isRamadan = remoteTheme.themeMode.equals("ramadan", ignoreCase = true)
+  val isEid = remoteTheme.themeMode.equals("eid", ignoreCase = true)
 
-  val resolvedLightPrimary = when (remoteTheme.themeMode.lowercase()) {
-    "ramadan" -> customPrimary ?: RamadanPrimary
-    "eid" -> customPrimary ?: EidPrimary
-    "custom" -> customPrimary ?: MamoNavy
-    else -> customPrimary ?: MamoNavy
+  val primary = when {
+    customPrimary != null -> customPrimary
+    isRamadan -> RamadanPrimary
+    isEid -> EidPrimary
+    else -> MamoNavy
   }
-
-  val resolvedLightSecondary = when (remoteTheme.themeMode.lowercase()) {
-    "ramadan" -> customSecondary ?: RamadanSecondary
-    "eid" -> customSecondary ?: EidSecondary
-    else -> customSecondary ?: MamoSlate
+  val secondary = when {
+    customSecondary != null -> customSecondary
+    isRamadan -> RamadanSecondary
+    isEid -> EidSecondary
+    else -> MamoSlate
   }
+  val accent = customAccent ?: if (isRamadan || isEid) MamoGold else MamoGold
 
-  val resolvedAccent = customAccent ?: when (remoteTheme.themeMode.lowercase()) {
-    "ramadan" -> RamadanSecondary
-    "eid" -> EidSecondary
-    else -> MamoGold
-  }
-
-  val colorScheme = if (darkTheme) {
+  val scheme = if (darkTheme) {
     darkColorScheme(
-      primary = if (remoteTheme.themeMode == "ramadan") Color(0xFF4CC39B) else MamoNavyBright,
+      primary = MamoNavyBright,
       onPrimary = MamoBackgroundDark,
-      primaryContainer = resolvedLightPrimary,
-      onPrimaryContainer = Color.White,
+      primaryContainer = Color(0xFF194B3A),
+      onPrimaryContainer = Color(0xFFE0F4E9),
       secondary = MamoSlateBright,
       onSecondary = MamoBackgroundDark,
-      secondaryContainer = Color(0xFF213654),
+      secondaryContainer = MamoSurfaceVariantDark,
       onSecondaryContainer = MamoTextPrimaryDark,
       tertiary = MamoGoldBright,
-      onTertiary = MamoBackgroundDark,
+      onTertiary = Color(0xFF30230A),
       background = MamoBackgroundDark,
       onBackground = MamoTextPrimaryDark,
       surface = MamoCardDark,
@@ -76,23 +73,23 @@ fun MamoStoreTheme(
       surfaceVariant = MamoSurfaceVariantDark,
       onSurfaceVariant = MamoTextSecondaryDark,
       outline = MamoOutlineDark,
-      error = Color(0xFFF87171),
-      onError = MamoBackgroundDark,
-      errorContainer = Color(0xFF4C1D1D),
-      onErrorContainer = Color(0xFFFECACA),
+      error = Color(0xFFFF8A91),
+      onError = Color(0xFF3B090D),
+      errorContainer = Color(0xFF5A2027),
+      onErrorContainer = Color(0xFFFFDADD),
     )
   } else {
     lightColorScheme(
-      primary = resolvedLightPrimary,
+      primary = primary,
       onPrimary = Color.White,
-      primaryContainer = Color(0xFFDCE7F5),
-      onPrimaryContainer = resolvedLightPrimary,
-      secondary = resolvedLightSecondary,
+      primaryContainer = Color(0xFFDCEDE4),
+      onPrimaryContainer = Color(0xFF103D30),
+      secondary = secondary,
       onSecondary = Color.White,
-      secondaryContainer = Color(0xFFE3ECF5),
-      onSecondaryContainer = MamoNavy,
-      tertiary = resolvedAccent,
-      onTertiary = Color.White,
+      secondaryContainer = Color(0xFFE7EDE7),
+      onSecondaryContainer = Color(0xFF203B32),
+      tertiary = accent,
+      onTertiary = Color(0xFF30230A),
       background = MamoSurfaceLight,
       onBackground = MamoTextPrimaryLight,
       surface = MamoCardLight,
@@ -109,7 +106,7 @@ fun MamoStoreTheme(
 
   CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
     MaterialTheme(
-      colorScheme = colorScheme,
+      colorScheme = scheme,
       typography = MamoTypography,
       shapes = MamoShapes,
       content = content,
