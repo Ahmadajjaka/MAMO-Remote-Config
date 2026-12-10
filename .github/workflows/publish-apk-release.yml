@@ -1,0 +1,46 @@
+name: Publish MAMO APK Release
+
+on:
+  workflow_run:
+    workflows: ["MAMO - Automatic Signed APK"]
+    types: [completed]
+    branches: [main, master]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: mamo-apk-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from successful build
+        uses: actions/download-artifact@v4
+        with:
+          name: MAMO-Hardware-Store-APK
+          path: release-files
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Publish versioned GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.event.workflow_run.run_number }}
+          name: MAMO Android v${{ github.event.workflow_run.run_number }}
+          body: |
+            تم نشر هذا الإصدار تلقائياً بعد نجاح بناء APK.
+
+            - Workflow run: ${{ github.event.workflow_run.html_url }}
+            - Commit: ${{ github.event.workflow_run.head_sha }}
+          files: |
+            release-files/MAMO-Hardware-Store.apk
+            release-files/signing-fingerprints.txt
+            release-files/apk-checksum.txt
+          make_latest: true
+          fail_on_unmatched_files: true
