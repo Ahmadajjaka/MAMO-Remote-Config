@@ -33,7 +33,7 @@ class RemoteConfigManager(
       val url = getConfiguredUrl().ifBlank { BuildConfig.REMOTE_CONFIG_URL }
       // 1. Load local config immediately without blocking UI
       _state.value = repository.loadInitialLocalState(url)
-      // 2. Schedule 12-hour WorkManager sync
+      // 2. Schedule periodic WorkManager sync (Android minimum interval: 15 minutes)
       RemoteConfigWorker.schedulePeriodic(context)
       // 3. Perform silent background check
       checkNow(forceDownload = false)
@@ -82,21 +82,20 @@ class RemoteConfigWorker(
   }
 
   companion object {
-    private const val WORK_NAME = "mamo_remote_config_12h_sync"
+    private const val WORK_NAME = "mamo_remote_config_15m_sync"
 
     fun schedulePeriodic(context: Context) {
       val constraints = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)
-        .setRequiresBatteryNotLow(true)
-        .build()
+                .build()
 
-      val request = PeriodicWorkRequestBuilder<RemoteConfigWorker>(12, TimeUnit.HOURS)
+      val request = PeriodicWorkRequestBuilder<RemoteConfigWorker>(15, TimeUnit.MINUTES)
         .setConstraints(constraints)
         .build()
 
       WorkManager.getInstance(context).enqueueUniquePeriodicWork(
         WORK_NAME,
-        ExistingPeriodicWorkPolicy.KEEP,
+        ExistingPeriodicWorkPolicy.UPDATE,
         request,
       )
     }
