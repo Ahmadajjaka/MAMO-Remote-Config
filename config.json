@@ -1,18 +1,18 @@
 
 {
-  "config_version": 3,
+  "config_version": 4,
   "min_app_version_code": 1,
-  "updated_at": "2026-12-11T00:00:00Z",
+  "updated_at": "2026-12-11T01:00:00Z",
   "changelog": [
-    "تحديث إعدادات متجر خردوات المامو",
-    "تفعيل الهوية البصرية الجديدة",
-    "تحسين عرض لوحة التحكم"
+    "تجربة المظهر الرمضاني لمتجر المامو",
+    "تغيير ألوان التطبيق إلى الأخضر والذهبي",
+    "تفعيل بطاقة التهنئة الرمضانية"
   ],
   "theme": {
-    "mode": "default",
-    "primary_hex": "#0F294A",
-    "secondary_hex": "#335C81",
-    "accent_hex": "#C28B2A"
+    "mode": "ramadan",
+    "primary_hex": "#145A42",
+    "secondary_hex": "#237A57",
+    "accent_hex": "#D6AD55"
   },
   "branding": {
     "store_title": "متجر خردوات المامو",
@@ -26,17 +26,17 @@
   },
   "occasion": {
     "enabled": true,
-    "title": "أهلاً بكم في متجر المامو",
-    "message": "متجر خردوات المامو — خدمة موثوقة وأسعار منافسة يومياً.",
-    "badge_text": "متجر المامو",
+    "title": "رمضان كريم 🌙",
+    "message": "أهلاً بكم في متجر خردوات المامو. نسأل الله لكم شهراً مباركاً مليئاً بالخير والبركة.",
+    "badge_text": "أجواء رمضانية",
     "banner_url": null,
     "banner_sha256": null
   },
   "announcements": [
     {
-      "id": "mamo_welcome",
-      "title": "مرحباً بكم",
-      "body": "تم تحديث إعدادات متجر خردوات المامو بنجاح.",
+      "id": "ramadan_2026",
+      "title": "رمضان كريم",
+      "body": "إدارة أحمد نوار المامو تتمنى لكم شهراً مباركاً.",
       "image_url": null,
       "image_sha256": null,
       "active": true
