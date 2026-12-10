@@ -1,0 +1,56 @@
+{
+  "config_version": 2,
+  "min_app_version_code": 1,
+  "updated_at": "2026-12-10T12:00:00Z",
+  "changelog": [
+    "تفعيل ألوان الهوية التنفيذية لمتجر خردوات المامو",
+    "إضافة بطاقة عروض الموسم وإشعار الترحيب",
+    "تحديث إعدادات عرض المعادل بالدولار الأمريكي"
+  ],
+  "theme": {
+    "mode": "default",
+    "primary_hex": "#0F294A",
+    "secondary_hex": "#335C81",
+    "accent_hex": "#C28B2A"
+  },
+  "branding": {
+    "store_title": "متجر خردوات المامو",
+    "manager_subtitle": "إدارة أحمد نوار المامو",
+    "logo_url": null,
+    "logo_sha256": null,
+    "splash_url": null,
+    "splash_sha256": null,
+    "background_url": null,
+    "background_sha256": null
+  },
+  "occasion": {
+    "enabled": true,
+    "title": "عروض الأدوات الصحية ومواد البناء",
+    "message": "أهلاً بكم في متجر خردوات المامو — خدمة موثوقة وأسعار منافسة يومياً.",
+    "badge_text": "متجر المامو",
+    "banner_url": null,
+    "banner_sha256": null
+  },
+  "announcements": [
+    {
+      "id": "promo_hardware_week",
+      "title": "تشكيلة العدد اليدوية والكهربائية",
+      "body": "متوفرة الآن جميع مستلزمات السباكة والكهرباء بالجملة والمفرق.",
+      "image_url": null,
+      "image_sha256": null,
+      "active": true
+    }
+  ],
+  "sections": {
+    "show_dashboard_chart": true,
+    "show_promo_banner": true,
+    "show_quick_actions": true,
+    "show_low_stock_strip": true,
+    "show_exchange_rate_widget": true,
+    "show_occasion_card": true
+  },
+  "ui": {
+    "compact_cards": false,
+    "show_usd_equivalent": true
+  }
+}

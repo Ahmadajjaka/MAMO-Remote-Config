@@ -1,0 +1,6 @@
+{
+  "name": "متجر خردوات المامو",
+  "description": "نظام محاسبة ومخزون متكامل دون اتصال بالإنترنت لمتجر خردوات المامو - إدارة أحمد نوار المامو",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
