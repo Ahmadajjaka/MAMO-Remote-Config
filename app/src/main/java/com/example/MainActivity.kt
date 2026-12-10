@@ -34,6 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -62,6 +65,7 @@ import com.example.ui.theme.RemoteThemeOverride
 import com.example.ui.viewmodel.CatalogAndTradingViewModel
 import com.example.ui.viewmodel.FinanceAndAdminViewModel
 import com.example.ui.viewmodel.MainViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private data class TopNavItem(
@@ -75,6 +79,16 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
     val app = application as MamoApplication
+
+    // Refresh remote settings every minute while the app is visible.
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.STARTED) {
+        while (true) {
+          delay(60_000L)
+          runCatching { app.remoteConfigManager.checkNow(forceDownload = false) }
+        }
+      }
+    }
 
     setContent {
       val mainVm: MainViewModel = viewModel(
