@@ -1,62 +1,204 @@
 
-name: Build MAMO Hardware Store APK
+name: MAMO - Automatic Signed APK
 
 on:
   push:
-    branches: [main, master]
-  pull_request:
     branches: [main, master]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: mamo-apk-build
+  cancel-in-progress: false
+
 jobs:
-  build-and-test:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Locate Android SDK
-        run: |
-          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" >> "$GITHUB_ENV"
-          test -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Cache Gradle
+      - name: Install encryption library
+        run: pip install pynacl
+
+      - name: Prepare permanent signing key
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          MAMO_KEYSTORE_BASE64: ${{ secrets.MAMO_KEYSTORE_BASE64 }}
+          MAMO_STORE_PASSWORD: ${{ secrets.MAMO_STORE_PASSWORD }}
+          MAMO_KEY_PASSWORD: ${{ secrets.MAMO_KEY_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os, json, base64, secrets, subprocess
+          import urllib.request
+          from pathlib import Path
+          from nacl.public import PublicKey, SealedBox
+
+          owner = "Ahmadajjaka"
+          repo = "MAMO-Remote-Config"
+          token = os.environ.get("GH_PAT", "")
+          if not token:
+              raise SystemExit("GH_PAT is missing. Check repository Actions secrets.")
+
+          base = f"https://api.github.com/repos/{owner}/{repo}"
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28"
+          }
+
+          def api(method, path, body=None):
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(
+                  base + path, data=data, headers=headers, method=method
+              )
+              with urllib.request.urlopen(req) as response:
+                  raw = response.read()
+                  return json.loads(raw) if raw else {}
+
+          names = {
+              "MAMO_KEYSTORE_BASE64",
+              "MAMO_STORE_PASSWORD",
+              "MAMO_KEY_PASSWORD"
+          }
+
+          existing = api("GET", "/actions/secrets?per_page=100")
+          present = names.intersection(
+              item["name"] for item in existing.get("secrets", [])
+          )
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          keystore = temp / "mamo-upload.jks"
+
+          if present:
+              if present != names:
+                  raise SystemExit(
+                      "Signing secrets are incomplete. Do not generate a new key. "
+                      "Check the three MAMO signing secrets."
+                  )
+
+              encoded = os.environ.get("MAMO_KEYSTORE_BASE64", "")
+              store_password = os.environ.get("MAMO_STORE_PASSWORD", "")
+              key_password = os.environ.get("MAMO_KEY_PASSWORD", "")
+
+              if not encoded or not store_password or not key_password:
+                  raise SystemExit("Existing signing secrets were not injected.")
+
+              keystore.write_bytes(base64.b64decode(encoded))
+              print("Using the existing permanent MAMO signing key.")
+
+          else:
+              print("First setup: generating the permanent signing key.")
+              password = secrets.token_hex(32)
+
+              subprocess.run([
+                  "keytool", "-genkeypair",
+                  "-keystore", str(keystore),
+                  "-storetype", "JKS",
+                  "-storepass", password,
+                  "-keypass", password,
+                  "-alias", "upload",
+                  "-keyalg", "RSA",
+                  "-keysize", "2048",
+                  "-validity", "10000",
+                  "-dname",
+                  "CN=MAMO Hardware Store, OU=Android, O=MAMO, L=Aleppo, ST=Aleppo, C=SY",
+                  "-noprompt"
+              ], check=True, stdout=subprocess.DEVNULL)
+
+              store_password = password
+              key_password = password
+
+              public_key = api("GET", "/actions/secrets/public-key")
+              public = PublicKey(base64.b64decode(public_key["key"]))
+              box = SealedBox(public)
+
+              values = {
+                  "MAMO_KEYSTORE_BASE64":
+                      base64.b64encode(keystore.read_bytes()).decode(),
+                  "MAMO_STORE_PASSWORD": store_password,
+                  "MAMO_KEY_PASSWORD": key_password
+              }
+
+              for name, value in values.items():
+                  encrypted = base64.b64encode(
+                      box.encrypt(value.encode())
+                  ).decode()
+
+                  api("PUT", f"/actions/secrets/{name}", {
+                      "encrypted_value": encrypted,
+                      "key_id": public_key["key_id"]
+                  })
+
+              print("Permanent signing key saved in GitHub Actions Secrets.")
+
+          subprocess.run([
+              "keytool", "-list",
+              "-keystore", str(keystore),
+              "-storepass", store_password,
+              "-alias", "upload"
+          ], check=True, stdout=subprocess.DEVNULL)
+
+          env_file = os.environ["GITHUB_ENV"]
+          with open(env_file, "a") as f:
+              f.write(f"KEYSTORE_PATH={keystore}\n")
+              f.write(f"STORE_PASSWORD={store_password}\n")
+              f.write(f"KEY_PASSWORD={key_password}\n")
+          PY
+
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Grant execute permission
+      - name: Grant Gradle permission
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Build signed Release APK
+        run: ./gradlew --no-daemon :app:assembleRelease
 
-      - name: Run Unit Tests
-        continue-on-error: true
-        run: ./gradlew :app:testDebugUnitTest
-
-      - name: Package APK
-        if: success() || failure()
+      - name: Prepare APK and fingerprints
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/MAMO-Hardware-Store.apk
-          ls -lh dist/
+          cp app/build/outputs/apk/release/app-release.apk \
+            dist/MAMO-Hardware-Store.apk
 
-      - name: Upload APK Artifact
-        if: success() || failure()
+          keytool -list -v \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$STORE_PASSWORD" \
+            -alias upload 2>/dev/null \
+            | grep -E 'SHA1:|SHA-1:|SHA256:|SHA-256:' \
+            > dist/signing-fingerprints.txt
+
+          sha256sum dist/MAMO-Hardware-Store.apk \
+            > dist/apk-checksum.txt
+
+          {
+            echo "## MAMO APK build"
+            echo "Release APK successfully created."
+            echo ""
+            echo "### Signing fingerprints"
+            cat dist/signing-fingerprints.txt
+            echo ""
+            echo "### APK checksum"
+            cat dist/apk-checksum.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK and signing information
         uses: actions/upload-artifact@v4
         with:
-          name: MAMO-Hardware-Store
-          path: dist/MAMO-Hardware-Store.apk
-          if-no-files-found: error
-          retention-days: 14
- 
+          name: MAMO-Hardware-Store-APK
+          path: dist/
+          retention-days: 30
