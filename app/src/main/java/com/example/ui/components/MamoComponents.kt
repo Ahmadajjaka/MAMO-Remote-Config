@@ -119,12 +119,12 @@ fun KpiMetricCard(
 ) {
   Card(
     modifier = modifier,
-    shape = MaterialTheme.shapes.medium,
+    shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
   ) {
-    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -140,7 +140,7 @@ fun KpiMetricCard(
         )
         Box(
           modifier = Modifier
-            .size(32.dp)
+            .size(36.dp)
             .clip(CircleShape)
             .background(accentColor.copy(alpha = 0.14f)),
           contentAlignment = Alignment.Center,
@@ -149,7 +149,7 @@ fun KpiMetricCard(
             imageVector = icon,
             contentDescription = title,
             tint = accentColor,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(19.dp),
           )
         }
       }
